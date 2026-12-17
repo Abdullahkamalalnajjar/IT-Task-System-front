@@ -1,26 +1,178 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Semantic tokens. Components use these names only, so light and dark never need separate classes. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f3f5f9;
+  --surface: #ffffff;
+  --surface-2: #f6f8fb;
+  --line: #e2e7ee;
+  --fg: #0f1b2d;
+  --muted: #5b6878;
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
+  --primary-soft: #e6eefe;
+  --primary-fg: #ffffff;
+  --ring: #3b82f6;
+
+  --success: #0b7a1f;
+  --success-soft: #e3f6e6;
+  --warning: #8a5a00;
+  --warning-soft: #fdf1d3;
+  --danger: #c0282a;
+  --danger-soft: #fde8e8;
+  --info: #1d4ed8;
+  --info-soft: #e6eefe;
+  --neutral-soft: #edf0f4;
+
+  /* Chart fills: status colours, each paired with a label wherever it appears. */
+  --chart-completed: #0aac23;
+  --chart-progress: #2a6fe8;
+  --chart-pending: #9aa5b4;
+  --chart-overdue: #dc3c3d;
+
+  --shadow: 0 1px 2px rgb(15 27 45 / 0.06), 0 4px 16px rgb(15 27 45 / 0.06);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0b111b;
+  --surface: #131b28;
+  --surface-2: #1a2433;
+  --line: #273345;
+  --fg: #e8edf4;
+  --muted: #98a4b5;
+  --primary: #4f8df7;
+  --primary-hover: #6ba0fa;
+  --primary-soft: #18294a;
+  --primary-fg: #06101f;
+  --ring: #6ba0fa;
+
+  --success: #53c556;
+  --success-soft: #12301a;
+  --warning: #fbb315;
+  --warning-soft: #33280c;
+  --danger: #f4777a;
+  --danger-soft: #3a1719;
+  --info: #7fb0fb;
+  --info-soft: #18294a;
+  --neutral-soft: #212c3c;
+
+  --chart-completed: #0aac23;
+  --chart-progress: #4f8df7;
+  --chart-pending: #6b7889;
+  --chart-overdue: #dc3c3d;
+
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 20px rgb(0 0 0 / 0.3);
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-fg: var(--primary-fg);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-neutral-soft: var(--neutral-soft);
+  --font-sans: var(--font-geist-sans), var(--font-arabic), system-ui, "Segoe UI", Tahoma, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --shadow-card: var(--shadow);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --animate-rise: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-fade: fade 0.2s ease-out both;
+  --animate-shake: shake 0.4s ease-in-out;
+  --animate-drift: drift 22s ease-in-out infinite alternate;
+  --animate-slide: slide 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+  }
+  @keyframes drift {
+    from { transform: translate3d(-4%, -3%, 0) scale(1); }
+    to { transform: translate3d(5%, 4%, 0) scale(1.12); }
+  }
+  @keyframes slide {
+    from { opacity: 0; transform: translateX(var(--slide-from, 24px)); }
+    to { opacity: 1; transform: none; }
   }
 }
 
+html {
+  background: var(--bg);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+}
+
+[dir="rtl"] {
+  --slide-from: -24px;
+}
+
+/* Latin-only values (references, usernames, emails) keep their own direction inside Arabic pages,
+   but still line up with the column they sit in. */
+[dir="rtl"] [dir="ltr"]:not(input, select, textarea) {
+  text-align: right;
+}
+
+/* Arabic letterforms read smaller than Latin at the same size; every rem-based size scales with this. */
+html[lang="ar"] {
+  font-size: 106.25%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Motion is decoration here; anyone who asks for less gets none. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  html, body {
+    background: #fff !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+  .print-flat {
+    box-shadow: none !important;
+    border-color: #ccc !important;
+  }
 }

@@ -1,36 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# IT Task System — Web app
 
-## Getting Started
-
-First, run the development server:
+Next.js 16 (App Router) with React 19 and Tailwind CSS 4.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local   # API_URL: where the API listens (default http://localhost:5002)
+npm install
+npm run dev                  # http://localhost:3000
+npm run lint
+npm run build && npm start   # production
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`API_URL` is read by `next.config.ts` when the server starts (and at build time for `npm start`), so
+change it before building.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How it is put together
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+  app/
+    (auth)/       login, forgot-password, reset-password, change-password
+    (app)/        dashboard, tasks, tickets, reports, employees, users, profile,
+                  notifications, activity, settings — all behind the signed-in shell
+  components/
+    ui/           buttons, fields, dialog, toast, pagination
+    shell/        sidebar, top bar, notifications bell, access guards
+    work/         task/ticket list, form, detail drawer, employee profile
+    charts/       donut and stacked bars
+  lib/
+    api.ts        fetch wrapper: error envelope, silent session refresh, downloads
+    auth.tsx      current user, sign-in/out, permissions
+    i18n/         English and Arabic dictionaries
+    theme.tsx     light / dark
+```
 
-## Learn More
+- **API access**: the browser calls `/api/*` on this server, which rewrites to `API_URL`. Cookies are
+  therefore same-origin and HttpOnly; nothing about the session is kept in `localStorage` except a flag
+  saying one existed.
+- **Permissions in the UI are for presentation only.** Hiding a menu entry is not a security control;
+  the API checks every request.
+- **Languages**: add keys to `src/lib/i18n/en.ts` and `ar.ts` together. The dictionary type makes a
+  missing Arabic key a compile error. Layout uses logical properties (`ms-`, `pe-`, `start-`), so RTL
+  needs no separate styles.
+- **Colours** are semantic tokens defined once in `src/app/globals.css` for light and dark.
+- **State survives navigation.** With `cacheComponents` on, the router keeps a page's React state when
+  you leave it. Forms therefore clear themselves after a successful submit (see the sign-in page).
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This project uses a newer Next.js than most documentation describes; the matching docs ship in
+`node_modules/next/dist/docs/` (see `AGENTS.md`).
